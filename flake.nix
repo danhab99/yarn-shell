@@ -45,9 +45,26 @@
 
         mkYarnNodeModules = { name, src }: pkgs.mkYarnPackage { inherit name src; };
 
-      in {
+      in rec {
         lib = {
           inherit mkNodeModulesShell mkYarnNodeModules;
+        };
+
+        test = import ./lib/package.nix { inherit pkgs; };
+
+        yarnlock = test.buildYarnLockFile ./yarn.lock;
+
+        first = builtins.elemAt yarnlock 0;
+
+        devShells = {
+          default = pkgs.mkShell {
+            packages = with pkgs; [
+              corepack_20
+              yarn
+              nil
+              nixfmt
+            ];
+          };
         };
       }
     );
